@@ -6,7 +6,7 @@ Two independent applications that show **their own customer records** next to **
 |---|---|
 | **Student ID** | **74026** (Ominakavsar Abduganieva) |
 | **Partner's student ID** | **64613** (Harun Burkut) |
-| **My deployed application** | _https://TODO-fill-in-after-deploy.onrender.com_ |
+| **My deployed application** | https://supply-exchange.onrender.com |
 | **Partner's deployed application** | _https://TODO-partner-app_ |
 | **Partner's GitHub repository** | https://github.com/vistula-team-project-64613/cross-app-rest-integration |
 

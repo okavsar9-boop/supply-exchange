@@ -40,6 +40,6 @@ Extra fields are allowed and ignored by the reader.
 
 | | Application A (Ominakavsar, 74026) | Application B (Harun, 64613) |
 |---|---|---|
-| Base URL | `https://<our-app>.onrender.com` | `https://<partner-app>` |
+| Base URL | `https://supply-exchange.onrender.com` | `https://<partner-app>` |
 | Contract endpoint | `/api/customers` | `/api/customers` |
 | GitHub | https://github.com/okavsar9-boop/supply-exchange | https://github.com/vistula-team-project-64613/cross-app-rest-integration |
