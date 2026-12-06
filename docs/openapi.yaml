@@ -3,61 +3,60 @@ info:
   title: Supply Exchange API
   version: 1.0.0
   description: |
-    Product catalogue of Supply Exchange (student 74026). This is the contract the partner
+    Customer records of Supply Exchange (student 74026). This is the contract the partner
     application (student 64613) consumes, and the same contract the partner exposes to us.
-    Only `GET /api/products` is required of the partner; the other operations are our own CRUD.
+    Only `GET /api/customers` is required of the partner; the other operations are our own CRUD.
 servers:
   - url: /
 paths:
-  /api/products:
+  /api/customers:
     get:
-      summary: List products
+      summary: List customers
       parameters:
-        - { name: q, in: query, schema: { type: string }, description: Text search in name and description }
-        - { name: category, in: query, schema: { type: string } }
+        - { name: name, in: query, schema: { type: string }, description: Part of the first or last name, case-insensitive }
       responses:
         '200':
-          description: Array of products (newest first)
-          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Product' } } } }
+          description: Plain JSON array of customers (newest first)
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Customer' } } } }
     post:
-      summary: Create a product
+      summary: Create a customer
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/ProductInput' } } }
+        content: { application/json: { schema: { $ref: '#/components/schemas/CustomerInput' } } }
       responses:
-        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Product' } } } }
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Customer' } } } }
         '400': { $ref: '#/components/responses/Error' }
-  /api/products/{id}:
+  /api/customers/{id}:
     parameters:
       - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
     get:
-      summary: Get one product
+      summary: Get one customer
       responses:
-        '200': { description: The product, content: { application/json: { schema: { $ref: '#/components/schemas/Product' } } } }
+        '200': { description: The customer, content: { application/json: { schema: { $ref: '#/components/schemas/Customer' } } } }
         '404': { $ref: '#/components/responses/Error' }
     put:
-      summary: Replace a product
+      summary: Replace a customer
       requestBody:
         required: true
-        content: { application/json: { schema: { $ref: '#/components/schemas/ProductInput' } } }
+        content: { application/json: { schema: { $ref: '#/components/schemas/CustomerInput' } } }
       responses:
-        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Product' } } } }
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Customer' } } } }
         '400': { $ref: '#/components/responses/Error' }
         '404': { $ref: '#/components/responses/Error' }
     delete:
-      summary: Delete a product
+      summary: Delete a customer
       responses:
         '204': { description: Deleted }
         '404': { $ref: '#/components/responses/Error' }
-  /api/external/products:
+  /api/external/customers:
     get:
-      summary: The partner's products, fetched by OUR backend from the partner's REST API
+      summary: The partner's customers, fetched by OUR backend from the partner's REST API
       description: >
         Status is `online`, `stale` (partner down, last good copy returned) or `offline`
         (partner down, nothing cached). Always answers 200 so the UI can keep working.
       responses:
         '200':
-          description: Partner products with connection status
+          description: Partner customers with connection status
           content: { application/json: { schema: { $ref: '#/components/schemas/ExternalResult' } } }
   /api/health:
     get:
@@ -76,31 +75,25 @@ components:
       description: Error
       content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
   schemas:
-    ProductInput:
+    CustomerInput:
       type: object
-      required: [name, price]
+      required: [firstName, lastName]
       properties:
-        name: { type: string, maxLength: 100, example: Orbit Mechanical Keyboard }
-        description: { type: string, maxLength: 500 }
-        price: { type: number, minimum: 0, example: 129.0 }
-        currency: { type: string, pattern: '^[A-Z]{3}$', default: EUR }
-        stock: { type: integer, minimum: 0, default: 0 }
-        category: { type: string, maxLength: 50, default: General }
-    Product:
+        firstName: { type: string, minLength: 1, maxLength: 80, example: Aziza }
+        lastName: { type: string, minLength: 1, maxLength: 80, example: Karimova }
+    Customer:
       allOf:
-        - $ref: '#/components/schemas/ProductInput'
+        - $ref: '#/components/schemas/CustomerInput'
         - type: object
           properties:
             id: { type: integer, example: 4 }
-            updatedAt: { type: string, format: date-time }
-            supplier: { type: string, example: Ominakavsar Abduganieva }
     ExternalResult:
       type: object
       properties:
         status: { type: string, enum: [online, stale, offline] }
         configured: { type: boolean }
         partner: { type: object, properties: { name: { type: string }, studentId: { type: string }, baseUrl: { type: string } } }
-        products: { type: array, items: { $ref: '#/components/schemas/Product' } }
+        customers: { type: array, items: { $ref: '#/components/schemas/Customer' } }
         error: { type: string, nullable: true }
         latencyMs: { type: integer }
         fetchedAt: { type: string, format: date-time, nullable: true }

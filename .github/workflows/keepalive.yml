@@ -17,7 +17,7 @@ jobs:
           OUR_URL: ${{ vars.OUR_APP_URL }}
           PARTNER_URL: ${{ vars.PARTNER_APP_URL }}
         run: |
-          for url in "$OUR_URL/api/health" "$PARTNER_URL/api/products"; do
+          for url in "$OUR_URL/api/health" "$PARTNER_URL/api/customers"; do
             if [ -n "${url%%/api/*}" ]; then
               code=$(curl -s -o /dev/null -m 60 -w '%{http_code}' "$url" || echo "000")
               echo "$url -> HTTP $code"

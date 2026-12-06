@@ -26,42 +26,40 @@ async function api(method, path, body) {
   return data;
 }
 
-// ---- product cards -----------------------------------------------------------
-function card(p, { local }) {
-  const li = el('article', `card ${local ? 'local' : 'remote'}`);
-  li.style.setProperty('--h', hue(p.category));
-  const top = el('div', 'card-top');
-  top.append(el('span', 'cat', p.category), el('span', `src ${local ? 'local' : 'remote'}`, local ? 'OUR DB' : 'PARTNER API'));
-  const stock = el('span', `stock ${p.stock === 0 ? 'out' : p.stock < 10 ? 'low' : ''}`,
-    p.stock === 0 ? 'Out of stock' : `${p.stock} in stock`);
-  li.append(top, el('h3', '', p.name), el('p', 'desc', p.description || 'No description.'),
-    el('div', 'card-foot'));
-  const foot = li.lastChild;
-  foot.append(el('strong', 'price', money(p.price, p.currency)), stock);
-  if (local) {
-    const actions = el('div', 'actions');
-    for (const [label, act, cls] of [['Edit', 'edit', 'btn-ghost'], ['Delete', 'delete', 'btn-danger']]) {
-      const b = el('button', `btn ${cls} small-btn`, label);
-      b.type = 'button'; b.dataset.id = p.id; b.dataset.act = act;
-      b.setAttribute('aria-label', `${label} ${p.name}`);
-      actions.append(b);
-    }
-    li.append(actions);
+// ---- tables ---------------------------------------------------------------------
+function ourRow(c) {
+  const tr = el('tr');
+  tr.append(el('td', 'id', String(c.id)), el('td', '', c.firstName), el('td', '', c.lastName));
+  const td = el('td', 'right');
+  for (const [label, act, cls] of [['Edit', 'edit', 'btn-ghost'], ['Delete', 'delete', 'btn-danger']]) {
+    const b = el('button', `btn ${cls} small-btn`, label);
+    b.type = 'button'; b.dataset.id = c.id; b.dataset.act = act;
+    b.setAttribute('aria-label', `${label} ${c.firstName} ${c.lastName}`);
+    td.append(b);
   }
-  return li;
+  tr.append(td);
+  return tr;
+}
+
+function externalRow(c, partnerName) {
+  const tr = el('tr');
+  const src = el('td');
+  src.append(el('span', 'src remote', `PARTNER API · ${partnerName}`));
+  tr.append(el('td', 'id', c.id == null ? '–' : String(c.id)), el('td', '', c.firstName), el('td', '', c.lastName), src);
+  return tr;
 }
 
 function renderOurs() {
   const q = state.query.toLowerCase();
-  const list = state.ours.filter((p) => !q || `${p.name} ${p.description} ${p.category}`.toLowerCase().includes(q));
-  $('ours-grid').replaceChildren(...list.map((p) => card(p, { local: true })));
+  const list = state.ours.filter((c) => !q || `${c.firstName} ${c.lastName}`.toLowerCase().includes(q));
+  $('ours-body').replaceChildren(...list.map(ourRow));
   $('ours-empty').hidden = list.length > 0;
   $('ours-pill').textContent = String(state.ours.length);
-  $('our-count').textContent = `${state.ours.length} products`;
+  $('our-count').textContent = `${state.ours.length} customers`;
 }
 
 async function loadOurs() {
-  state.ours = await api('GET', '/api/products');
+  state.ours = await api('GET', '/api/customers');
   renderOurs();
 }
 
@@ -73,45 +71,44 @@ async function loadExternal() {
   $('wire').dataset.state = 'checking'; $('wire-label').textContent = 'Calling partner API…';
   let r;
   try {
-    r = await api('GET', '/api/external/products');
+    r = await api('GET', '/api/external/customers');
   } catch (err) {
-    r = { status: 'offline', products: [], error: err.message, partner: {}, latencyMs: 0 };
+    r = { status: 'offline', customers: [], error: err.message, partner: {}, latencyMs: 0 };
   }
   const name = r.partner?.name || 'Partner';
   $('partner-name').textContent = name;
   $('partner-id').textContent = r.partner?.studentId || '—';
   $('partner-dot').className = `dot ${r.status === 'online' ? 'ok' : r.status === 'stale' ? 'warn' : 'bad'}`;
-  $('partner-meta').textContent = r.status === 'online' ? `${r.products.length} products · ${r.latencyMs} ms` : 'not responding';
+  $('partner-meta').textContent = r.status === 'online' ? `${r.customers.length} customers · ${r.latencyMs} ms` : 'not responding';
   $('wire').dataset.state = r.status;
-  $('wire-label').textContent = r.status === 'online' ? `REST · GET /api/products · ${r.latencyMs} ms` : 'REST link broken';
+  $('wire-label').textContent = r.status === 'online' ? `REST · GET /api/customers · ${r.latencyMs} ms` : 'REST link broken';
   $('ext-status').dataset.state = r.status;
   $('ext-status').textContent = STATUS_TEXT[r.status] ?? r.status;
   $('ext-tag').textContent = `External · ${name}`;
-  $('ext-title').firstChild.textContent = `${name}'s products `;
+  $('ext-title').firstChild.textContent = `${name}'s customers `;
 
   const notice = $('ext-notice');
   if (r.status === 'online') notice.hidden = true;
   else {
     notice.hidden = false;
     notice.textContent = r.status === 'stale'
-      ? `The partner API did not answer (${r.error}). These are the products received on ${new Date(r.fetchedAt).toLocaleTimeString()}. Everything on our side keeps working.`
-      : `The partner API is not reachable right now (${r.error}). Our own products below are unaffected. Try again in a moment.`;
+      ? `The partner API did not answer (${r.error}). These are the customers received on ${new Date(r.fetchedAt).toLocaleTimeString()}. Everything on our side keeps working.`
+      : `The partner API is not reachable right now (${r.error}). Our own customers above are unaffected. Try again in a moment.`;
   }
-  $('ext-grid').replaceChildren(...r.products.map((p) => card(p, { local: false })));
-  $('ext-grid').classList.toggle('stale', r.status === 'stale');
-  $('ext-empty').hidden = r.products.length > 0 || r.status !== 'online';
-  $('ext-pill').textContent = String(r.products.length);
+  $('ext-body').replaceChildren(...r.customers.map((c) => externalRow(c, name)));
+  $('ext-wrap').classList.toggle('stale', r.status === 'stale');
+  $('ext-wrap').hidden = r.customers.length === 0;
+  $('ext-empty').hidden = r.customers.length > 0 || r.status !== 'online';
+  $('ext-pill').textContent = String(r.customers.length);
 }
 
 // ---- create / edit / delete -----------------------------------------------------
-function openDialog(p) {
-  state.editing = p?.id ?? null;
-  $('dlg-title').textContent = p ? 'Edit product' : 'New product';
-  $('f-name').value = p?.name ?? ''; $('f-desc').value = p?.description ?? '';
-  $('f-price').value = p?.price ?? ''; $('f-currency').value = p?.currency ?? 'EUR';
-  $('f-stock').value = p?.stock ?? 0; $('f-cat').value = p?.category ?? 'General';
+function openDialog(c) {
+  state.editing = c?.id ?? null;
+  $('dlg-title').textContent = c ? 'Edit customer' : 'New customer';
+  $('f-first').value = c?.firstName ?? ''; $('f-last').value = c?.lastName ?? '';
   $('form-error').hidden = true;
-  $('dlg').showModal(); $('f-name').focus();
+  $('dlg').showModal(); $('f-first').focus();
 }
 
 function bind() {
@@ -122,26 +119,24 @@ function bind() {
 
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const body = {
-      name: $('f-name').value, description: $('f-desc').value, price: $('f-price').value,
-      currency: $('f-currency').value, stock: $('f-stock').value, category: $('f-cat').value,
-    };
+    const editing = state.editing;
     try {
-      await api(state.editing ? 'PUT' : 'POST', state.editing ? `/api/products/${state.editing}` : '/api/products', body);
+      await api(editing ? 'PUT' : 'POST', editing ? `/api/customers/${editing}` : '/api/customers',
+        { firstName: $('f-first').value, lastName: $('f-last').value });
       $('dlg').close(); await loadOurs();
-      toast(state.editing ? 'Product updated' : 'Product created');
+      toast(editing ? 'Customer updated' : 'Customer created');
     } catch (err) {
-      const d = err.details ? Object.values(err.details).join(' · ') : err.message;
-      $('form-error').textContent = d; $('form-error').hidden = false;
+      $('form-error').textContent = err.details ? Object.values(err.details).join(' · ') : err.message;
+      $('form-error').hidden = false;
     }
   });
 
-  $('ours-grid').addEventListener('click', async (e) => {
+  $('ours-body').addEventListener('click', async (e) => {
     const b = e.target.closest('button[data-act]'); if (!b) return;
-    const p = state.ours.find((x) => x.id === Number(b.dataset.id));
-    if (b.dataset.act === 'edit') return openDialog(p);
-    if (!confirm(`Delete "${p.name}"?`)) return;
-    try { await api('DELETE', `/api/products/${p.id}`); await loadOurs(); toast('Product deleted'); }
+    const c = state.ours.find((x) => x.id === Number(b.dataset.id));
+    if (b.dataset.act === 'edit') return openDialog(c);
+    if (!confirm(`Delete ${c.firstName} ${c.lastName}?`)) return;
+    try { await api('DELETE', `/api/customers/${c.id}`); await loadOurs(); toast('Customer deleted'); }
     catch (err) { toast(err.message, true); }
   });
 }

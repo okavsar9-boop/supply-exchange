@@ -1,27 +1,13 @@
 // Supabase (PostgreSQL) store, accessed through its REST API (PostgREST).
 // The data lives in the application's own database; nothing here touches the partner.
 
-const COLUMNS = 'id,name,description,price,currency,stock,category,updated_at';
+const COLUMNS = 'id,first_name,last_name';
 
-const toApi = (r) => ({
-  id: r.id,
-  name: r.name,
-  description: r.description,
-  price: Number(r.price),
-  currency: r.currency,
-  stock: r.stock,
-  category: r.category,
-  updatedAt: r.updated_at,
-});
-
-const toRow = (d) => {
-  const row = { ...d };
-  delete row.updatedAt;
-  return row;
-};
+const toApi = (r) => ({ id: r.id, firstName: r.first_name, lastName: r.last_name });
+const toRow = (d) => ({ first_name: d.firstName, last_name: d.lastName });
 
 export function createSupabaseStore({ url, key }) {
-  const base = `${url.replace(/\/$/, '')}/rest/v1/products`;
+  const base = `${url.replace(/\/$/, '')}/rest/v1/customers`;
   const headers = { apikey: key, 'Content-Type': 'application/json' };
   // Legacy anon/service keys are JWTs and also go in Authorization; "sb_..." keys do not.
   if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
@@ -54,10 +40,7 @@ export function createSupabaseStore({ url, key }) {
       return toApi(row);
     },
     async update(id, data) {
-      const rows = await call('PATCH', `?id=eq.${Number(id)}&select=${COLUMNS}`, {
-        ...toRow(data),
-        updated_at: new Date().toISOString(),
-      });
+      const rows = await call('PATCH', `?id=eq.${Number(id)}&select=${COLUMNS}`, toRow(data));
       return rows[0] ? toApi(rows[0]) : null;
     },
     async remove(id) {

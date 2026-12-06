@@ -3,19 +3,20 @@
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 
-export const PARTNER_PRODUCTS = [
-  { id: 1, name: 'Harun Standing Desk', description: 'Electric height-adjustable desk.', price: 389, currency: 'EUR', stock: 6, category: 'Furniture', updatedAt: '2026-12-01T10:00:00Z' },
-  { id: 2, name: 'Atlas Laptop Stand', description: 'Foldable aluminium stand.', price: 39.9, currency: 'EUR', stock: 55, category: 'Accessories', updatedAt: '2026-12-02T09:30:00Z' },
+export const PARTNER_CUSTOMERS = [
+  { id: 1, firstName: 'Harun', lastName: 'Burkut' },
+  { id: 2, firstName: 'John', lastName: 'Example' },
+  { id: 3, firstName: 'Anna', lastName: 'Zielinska' },
 ];
 
-export function startMockPartner(port = 0, products = PARTNER_PRODUCTS) {
+export function startMockPartner(port = 0, customers = PARTNER_CUSTOMERS) {
   const state = { down: false, delayMs: 0 };
   const server = http.createServer((req, res) => {
     const reply = () => {
       if (state.down) { res.writeHead(503, { 'Content-Type': 'application/json' }); return res.end('{"error":"down"}'); }
-      if (req.url.startsWith('/api/products')) {
+      if (req.url.startsWith('/api/customers')) {
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify(products));
+        return res.end(JSON.stringify(customers));
       }
       res.writeHead(404); res.end();
     };
@@ -26,5 +27,5 @@ export function startMockPartner(port = 0, products = PARTNER_PRODUCTS) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { url } = await startMockPartner(Number(process.env.PORT ?? 4000));
-  console.log(`Mock partner running at ${url}/api/products`);
+  console.log(`Mock partner running at ${url}/api/customers`);
 }

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Supply Exchange</title>
-  <meta name="description" content="A marketplace that shows its own products next to a partner's products, connected only through REST APIs.">
+  <meta name="description" content="Customer records from two applications, side by side, connected only through REST APIs, connected only through REST APIs.">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -19,7 +19,7 @@
     </div>
     <nav aria-label="Main">
       <a class="btn btn-ghost" href="docs/">API docs</a>
-      <a class="btn btn-ghost" href="/api/products" target="_blank" rel="noopener">GET /api/products</a>
+      <a class="btn btn-ghost" href="/api/customers" target="_blank" rel="noopener">GET /api/customers</a>
     </nav>
   </header>
 
@@ -40,23 +40,28 @@
       <div class="block-head">
         <div>
           <span class="source-tag local">Our database</span>
-          <h2 id="ours-title">Our products <span class="count-pill" id="ours-pill">0</span></h2>
+          <h2 id="ours-title">Our customers <span class="count-pill" id="ours-pill">0</span></h2>
         </div>
         <div class="tools">
-          <input id="search" type="search" placeholder="Search our products…" aria-label="Search our products" autocomplete="off">
-          <button class="btn btn-primary" id="new-btn" type="button">+ New product</button>
+          <input id="search" type="search" placeholder="Search by name…" aria-label="Search our customers" autocomplete="off">
+          <button class="btn btn-primary" id="new-btn" type="button">+ New customer</button>
         </div>
       </div>
-      <div class="grid" id="ours-grid" aria-live="polite"></div>
-      <p class="empty" id="ours-empty" hidden>No products yet. Add your first one.</p>
+      <div class="table-wrap">
+        <table class="table local">
+          <thead><tr><th scope="col">ID</th><th scope="col">First name</th><th scope="col">Last name</th><th scope="col" class="right">Actions</th></tr></thead>
+          <tbody id="ours-body" aria-live="polite"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="ours-empty" hidden>No customers yet. Add your first one.</p>
     </section>
 
     <!-- EXTERNAL data -->
     <section class="block external" aria-labelledby="ext-title">
       <div class="block-head">
         <div>
-          <span class="source-tag remote" id="ext-tag">External supplier</span>
-          <h2 id="ext-title">External supplier products <span class="count-pill" id="ext-pill">0</span></h2>
+          <span class="source-tag remote" id="ext-tag">External</span>
+          <h2 id="ext-title">External customers <span class="count-pill" id="ext-pill">0</span></h2>
         </div>
         <div class="tools">
           <span class="status-pill" id="ext-status" data-state="checking">checking…</span>
@@ -64,8 +69,13 @@
         </div>
       </div>
       <p class="notice" id="ext-notice" hidden role="status"></p>
-      <div class="grid" id="ext-grid" aria-live="polite"></div>
-      <p class="empty" id="ext-empty" hidden>No external products to show.</p>
+      <div class="table-wrap" id="ext-wrap">
+        <table class="table remote">
+          <thead><tr><th scope="col">ID</th><th scope="col">First name</th><th scope="col">Last name</th><th scope="col">Source</th></tr></thead>
+          <tbody id="ext-body" aria-live="polite"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="ext-empty" hidden>No external customers to show.</p>
     </section>
   </main>
 
@@ -79,22 +89,15 @@
 
   <dialog id="dlg" aria-labelledby="dlg-title">
     <form id="form" method="dialog" novalidate>
-      <h2 id="dlg-title">New product</h2>
-      <label for="f-name">Name</label>
-      <input id="f-name" maxlength="100" required autocomplete="off">
-      <label for="f-desc">Description <span class="muted">(optional)</span></label>
-      <textarea id="f-desc" rows="3" maxlength="500"></textarea>
-      <div class="row3">
-        <div><label for="f-price">Price</label><input id="f-price" type="number" min="0" step="0.01" required></div>
-        <div><label for="f-currency">Currency</label><input id="f-currency" maxlength="3" value="EUR" required></div>
-        <div><label for="f-stock">Stock</label><input id="f-stock" type="number" min="0" step="1" value="0" required></div>
-      </div>
-      <label for="f-cat">Category</label>
-      <input id="f-cat" maxlength="50" value="General" required autocomplete="off">
+      <h2 id="dlg-title">New customer</h2>
+      <label for="f-first">First name</label>
+      <input id="f-first" maxlength="80" required autocomplete="off">
+      <label for="f-last">Last name</label>
+      <input id="f-last" maxlength="80" required autocomplete="off">
       <p class="form-error" id="form-error" role="alert" hidden></p>
       <div class="dialog-actions">
         <button class="btn btn-ghost" type="button" id="cancel-btn">Cancel</button>
-        <button class="btn btn-primary" type="submit" id="save-btn">Save product</button>
+        <button class="btn btn-primary" type="submit" id="save-btn">Save customer</button>
       </div>
     </form>
   </dialog>

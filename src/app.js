@@ -1,6 +1,6 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
-import { validateProduct } from './validate.js';
+import { validateCustomer } from './validate.js';
 
 const publicDir = fileURLToPath(new URL('../public', import.meta.url));
 const docsDir = fileURLToPath(new URL('../docs', import.meta.url));
@@ -28,7 +28,7 @@ export function createApp({ store, partner, info }) {
   const parseId = (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {
-      apiError(res, 400, 'INVALID_ID', 'The product id must be a positive integer.');
+      apiError(res, 400, 'INVALID_ID', 'The customer id must be a positive integer.');
       return null;
     }
     return id;
@@ -48,52 +48,51 @@ export function createApp({ store, partner, info }) {
     });
   }));
 
-  // ---- Our products: the contract the partner consumes -----------------------
-  app.get('/api/products', wrap(async (req, res) => {
+  // ---- Our customers: the contract the partner consumes -----------------------
+  app.get('/api/customers', wrap(async (req, res) => {
     let rows = await store.list();
-    const { q, category } = req.query;
-    if (typeof category === 'string' && category) rows = rows.filter((r) => r.category.toLowerCase() === category.toLowerCase());
-    if (typeof q === 'string' && q.trim()) {
-      const needle = q.trim().toLowerCase();
-      rows = rows.filter((r) => `${r.name} ${r.description}`.toLowerCase().includes(needle));
+    const { name } = req.query;
+    if (typeof name === 'string' && name.trim()) {
+      const needle = name.trim().toLowerCase();
+      rows = rows.filter((r) => `${r.firstName} ${r.lastName}`.toLowerCase().includes(needle));
     }
-    res.json(rows.map((r) => ({ ...r, supplier: info.owner.name })));
+    res.json(rows);
   }));
 
-  app.get('/api/products/:id', wrap(async (req, res) => {
+  app.get('/api/customers/:id', wrap(async (req, res) => {
     const id = parseId(req, res); if (id === null) return;
     const row = await store.get(id);
-    if (!row) return apiError(res, 404, 'NOT_FOUND', `Product ${id} does not exist.`);
-    res.json({ ...row, supplier: info.owner.name });
+    if (!row) return apiError(res, 404, 'NOT_FOUND', `Customer ${id} does not exist.`);
+    res.json(row);
   }));
 
-  app.post('/api/products', wrap(async (req, res) => {
-    const { value, errors } = validateProduct(req.body);
-    if (errors) return apiError(res, 400, 'VALIDATION_FAILED', 'The product is not valid.', errors);
+  app.post('/api/customers', wrap(async (req, res) => {
+    const { value, errors } = validateCustomer(req.body);
+    if (errors) return apiError(res, 400, 'VALIDATION_FAILED', 'The customer is not valid.', errors);
     const row = await store.create(value);
-    res.status(201).location(`/api/products/${row.id}`).json({ ...row, supplier: info.owner.name });
+    res.status(201).location(`/api/customers/${row.id}`).json(row);
   }));
 
-  app.put('/api/products/:id', wrap(async (req, res) => {
+  app.put('/api/customers/:id', wrap(async (req, res) => {
     const id = parseId(req, res); if (id === null) return;
-    const { value, errors } = validateProduct(req.body);
-    if (errors) return apiError(res, 400, 'VALIDATION_FAILED', 'The product is not valid.', errors);
+    const { value, errors } = validateCustomer(req.body);
+    if (errors) return apiError(res, 400, 'VALIDATION_FAILED', 'The customer is not valid.', errors);
     const row = await store.update(id, value);
-    if (!row) return apiError(res, 404, 'NOT_FOUND', `Product ${id} does not exist.`);
-    res.json({ ...row, supplier: info.owner.name });
+    if (!row) return apiError(res, 404, 'NOT_FOUND', `Customer ${id} does not exist.`);
+    res.json(row);
   }));
 
-  app.delete('/api/products/:id', wrap(async (req, res) => {
+  app.delete('/api/customers/:id', wrap(async (req, res) => {
     const id = parseId(req, res); if (id === null) return;
-    if (!(await store.remove(id))) return apiError(res, 404, 'NOT_FOUND', `Product ${id} does not exist.`);
+    if (!(await store.remove(id))) return apiError(res, 404, 'NOT_FOUND', `Customer ${id} does not exist.`);
     res.sendStatus(204);
   }));
 
   // ---- External data: our BACKEND calls the partner's REST API ----------------
   // The browser never talks to the partner directly, so the partner being down
-  // can only ever affect this one endpoint, never our own products.
-  app.get('/api/external/products', wrap(async (req, res) => {
-    res.set('Cache-Control', 'no-store').json(await partner.fetchProducts());
+  // can only ever affect this one endpoint, never our own customers.
+  app.get('/api/external/customers', wrap(async (req, res) => {
+    res.set('Cache-Control', 'no-store').json(await partner.fetchCustomers());
   }));
 
   // ---- Documentation + static front end --------------------------------------

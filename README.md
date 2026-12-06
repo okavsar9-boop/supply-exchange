@@ -1,6 +1,6 @@
 # Supply Exchange
 
-A small marketplace that shows **its own products** next to **a partner's products**, where the two applications talk to each other **only through REST APIs**.
+Two independent applications that show **their own customer records** next to **the partner's customer records**, and the two applications talk to each other **only through REST APIs**.
 
 | | |
 |---|---|
@@ -8,18 +8,18 @@ A small marketplace that shows **its own products** next to **a partner's produc
 | **Partner's student ID** | **64613** (Harun Burkut) |
 | **My deployed application** | _https://TODO-fill-in-after-deploy.onrender.com_ |
 | **Partner's deployed application** | _https://TODO-partner-app_ |
-| **Partner's GitHub repository** | _https://github.com/vistula-team-project-64613/TODO-partner-repo_ |
+| **Partner's GitHub repository** | https://github.com/vistula-team-project-64613/cross-app-rest-integration |
 
 > Fill in the three links above when both applications are deployed (see [Deployment](#deployment)).
 
 ## What it does
 
-- **Web interface** with two clearly labelled sections: *Our products* (green **OUR DB** badges) and *External supplier products* (pink **PARTNER API** badges, dashed cards).
-- **CRUD** for our own products (create, read, update, delete, search) with server-side validation.
+- **Web interface** with two clearly separated tables: *Our customers* (green rows, **OUR DB**) and *External customers* from the partner (pink rows, **PARTNER API** badge).
+- **CRUD** for our own customers (create, read, update, delete, search) with server-side validation.
 - **Own database:** PostgreSQL on Supabase (`database.sql`), accessed only by the server.
-- **REST API** that exposes our products to the partner: `GET /api/products` is the agreed [contract](docs/API-CONTRACT.md).
-- **Calls the partner's REST API from the backend** (`GET {partner}/api/products`). The browser never contacts the partner and nobody touches anybody's database.
-- **Resilient by design:** 4-second timeout and three honest states - `online`, `stale` (partner down, showing the last good copy, clearly marked) and `offline`. Our own products keep working in every case (covered by automated tests).
+- **REST API** that exposes our customers to the partner: `GET /api/customers` is the agreed [contract](docs/API-CONTRACT.md) (`id`, `firstName`, `lastName`).
+- **Calls the partner's REST API from the backend** (`GET {partner}/api/customers`). The browser never contacts the partner and nobody touches anybody's database.
+- **Resilient by design:** 4-second timeout and three honest states - `online`, `stale` (partner down, showing the last good copy, clearly marked) and `offline`. Our own customers keep working in every case (covered by automated tests).
 - **Live connection panel** with the partner's status and response time, refreshed every 30 seconds.
 - **API documentation** as OpenAPI/Swagger UI at `/docs/`.
 
@@ -30,7 +30,7 @@ A small marketplace that shows **its own products** next to **a partner's produc
 ```
 Browser ──► Node.js / Express (App A) ──► PostgreSQL (Supabase A)
                     │   ▲
-   GET /api/products│   │GET /api/products
+   GET /api/customers│   │GET /api/customers
                     ▼   │
             Partner backend (App B) ──► Partner's database
 ```
@@ -43,12 +43,12 @@ Base URL: the deployed address. Errors are always JSON: `{ "error": { "status", 
 
 | Method | Path | Purpose | Success |
 |---|---|---|---|
-| GET | `/api/products` | list (`?q=` search, `?category=`) | 200 |
-| GET | `/api/products/{id}` | one product | 200 / 404 |
-| POST | `/api/products` | create | 201 + `Location` |
-| PUT | `/api/products/{id}` | update | 200 / 400 / 404 |
-| DELETE | `/api/products/{id}` | delete | 204 / 404 |
-| GET | `/api/external/products` | partner's products fetched by **our backend**, with status | 200 |
+| GET | `/api/customers` | list (`?name=` filter) | 200 |
+| GET | `/api/customers/{id}` | one customer | 200 / 404 |
+| POST | `/api/customers` | create | 201 + `Location` |
+| PUT | `/api/customers/{id}` | update | 200 / 400 / 404 |
+| DELETE | `/api/customers/{id}` | delete | 204 / 404 |
+| GET | `/api/external/customers` | partner's customers fetched by **our backend**, with status | 200 |
 | GET | `/api/health` | health check | 200 / 503 |
 | GET | `/api/info` | application + student info | 200 |
 
@@ -57,40 +57,37 @@ Full specification: [`docs/openapi.yaml`](docs/openapi.yaml), rendered at `/docs
 ### Examples
 
 ```bash
-curl -s https://YOUR-APP/api/products
+curl -s https://YOUR-APP/api/customers
 ```
 ```json
 [
-  {
-    "id": 4, "name": "Orbit Mechanical Keyboard",
-    "description": "Hot-swappable 75% keyboard with aluminium case.",
-    "price": 129, "currency": "EUR", "stock": 24, "category": "Peripherals",
-    "updatedAt": "2026-12-06T18:30:12.000Z", "supplier": "Ominakavsar Abduganieva"
-  }
+  { "id": 4, "firstName": "Timur", "lastName": "Rakhimov" },
+  { "id": 3, "firstName": "Maria", "lastName": "Nowak" }
 ]
 ```
 
 ```bash
-curl -s -X POST https://YOUR-APP/api/products -H 'Content-Type: application/json' \
-  -d '{"name":"Test Lamp","price":12.5,"currency":"EUR","stock":3,"category":"Home"}'
-# 201 Created  ->  {"id":5,"name":"Test Lamp","price":12.5, ... }
+curl -s -X POST https://YOUR-APP/api/customers -H 'Content-Type: application/json' \
+  -d '{"firstName":"Test","lastName":"Person"}'
+# 201 Created, Location: /api/customers/5
+{ "id": 5, "firstName": "Test", "lastName": "Person" }
 ```
 
 ```bash
-curl -s -X POST https://YOUR-APP/api/products -H 'Content-Type: application/json' -d '{"name":"","price":-1}'
+curl -s -X POST https://YOUR-APP/api/customers -H 'Content-Type: application/json' -d '{"firstName":"","lastName":"X"}'
 # 400 Bad Request
-{"error":{"status":400,"code":"VALIDATION_FAILED","message":"The product is not valid.",
- "details":{"name":"name is required","price":"price must be a number >= 0"}}}
+{"error":{"status":400,"code":"VALIDATION_FAILED","message":"The customer is not valid.",
+ "details":{"firstName":"first name is required"}}}
 ```
 
 ```bash
-curl -s https://YOUR-APP/api/external/products
+curl -s https://YOUR-APP/api/external/customers
 ```
 ```json
 {
   "status": "online",
   "partner": { "name": "Harun Burkut", "studentId": "64613", "baseUrl": "https://PARTNER-APP" },
-  "products": [ { "id": 1, "name": "Harun Standing Desk", "price": 389, "currency": "EUR", "stock": 6, "category": "Furniture", "supplier": "Harun Burkut" } ],
+  "customers": [ { "id": 1, "firstName": "Harun", "lastName": "Burkut" } ],
   "latencyMs": 17, "fetchedAt": "2026-12-06T18:32:34.120Z", "error": null
 }
 ```
@@ -131,15 +128,15 @@ Without `SUPABASE_URL` and `SUPABASE_KEY` the app uses an in-memory store with s
 
 ## Screenshots
 
-Local data and partner data side by side (the partner in these captures is the contract-compliant stand-in from `npm run mock-partner`; replace with captures of the real deployments):
+Our customers and the partner's customers side by side (the partner in these captures is the contract-compliant stand-in from `npm run mock-partner`; replace with captures of the real deployments):
 
 ![Both data sources](doc/01-local-and-external-data.jpg)
 
 | What | Image |
 |---|---|
-| Partner endpoint fetched by our backend | [doc/02-external-products-endpoint.jpg](doc/02-external-products-endpoint.jpg) |
+| Partner endpoint fetched by our backend | [doc/02-external-customers-endpoint.jpg](doc/02-external-customers-endpoint.jpg) |
 | **Partner down:** last copy marked *stale*, local data still works | [doc/03-partner-down-stale.jpg](doc/03-partner-down-stale.jpg) |
-| `GET /api/products` JSON | [doc/04-api-products-json.jpg](doc/04-api-products-json.jpg) |
+| `GET /api/customers` JSON | [doc/04-api-customers-json.jpg](doc/04-api-customers-json.jpg) |
 | Swagger / OpenAPI documentation | [doc/05-swagger-docs.jpg](doc/05-swagger-docs.jpg) |
 
 ## Project structure
@@ -148,7 +145,7 @@ Local data and partner data side by side (the partner in these captures is the c
 src/app.js         routes, validation, error handling
 src/partner.js     partner REST client (timeout, cache, status, tolerant reader)
 src/store/         memory store (dev/tests) and Supabase store (production)
-src/validate.js    product validation
+src/validate.js    customer validation
 public/            web interface (plain JavaScript, no framework)
 docs/              OpenAPI spec, API contract, architecture diagram
 test/              automated tests (CRUD, validation, partner online/slow/down)
