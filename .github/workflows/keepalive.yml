@@ -1,0 +1,25 @@
+name: Keep both apps awake
+
+# Free hosting puts idle apps to sleep and the first request then takes ~50 s.
+# This job pings both applications every 10 minutes so the integration stays responsive
+# for the whole grading period. Set the two URLs under Settings -> Secrets and variables -> Actions -> Variables.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping our application and the partner's
+        env:
+          OUR_URL: ${{ vars.OUR_APP_URL }}
+          PARTNER_URL: ${{ vars.PARTNER_APP_URL }}
+        run: |
+          for url in "$OUR_URL/api/health" "$PARTNER_URL/api/products"; do
+            if [ -n "${url%%/api/*}" ]; then
+              code=$(curl -s -o /dev/null -m 60 -w '%{http_code}' "$url" || echo "000")
+              echo "$url -> HTTP $code"
+            fi
+          done

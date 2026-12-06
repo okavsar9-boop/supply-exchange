@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supply Exchange</title>
+  <meta name="description" content="A marketplace that shows its own products next to a partner's products, connected only through REST APIs.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">◈</span>
+      <div>
+        <h1>Supply Exchange</h1>
+        <p class="muted small">Created by <strong>Ominakavsar</strong> · <strong id="owner-id">74026</strong>
+          <span class="sep">×</span> partner <strong id="partner-id">…</strong></p>
+      </div>
+    </div>
+    <nav aria-label="Main">
+      <a class="btn btn-ghost" href="docs/">API docs</a>
+      <a class="btn btn-ghost" href="/api/products" target="_blank" rel="noopener">GET /api/products</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <!-- Live link between the two applications -->
+    <section class="link-card" aria-labelledby="link-title">
+      <div class="node node-a"><span class="dot ok"></span><strong>Our app</strong><small id="our-count">…</small></div>
+      <div class="wire" id="wire" data-state="checking">
+        <span class="pulse"></span>
+        <span class="wire-label" id="wire-label">Checking partner API…</span>
+      </div>
+      <div class="node node-b"><span class="dot" id="partner-dot"></span><strong id="partner-name">Partner</strong><small id="partner-meta">…</small></div>
+      <h2 id="link-title" class="sr">Connection to the partner application</h2>
+    </section>
+
+    <!-- LOCAL data -->
+    <section class="block" aria-labelledby="ours-title">
+      <div class="block-head">
+        <div>
+          <span class="source-tag local">Our database</span>
+          <h2 id="ours-title">Our products <span class="count-pill" id="ours-pill">0</span></h2>
+        </div>
+        <div class="tools">
+          <input id="search" type="search" placeholder="Search our products…" aria-label="Search our products" autocomplete="off">
+          <button class="btn btn-primary" id="new-btn" type="button">+ New product</button>
+        </div>
+      </div>
+      <div class="grid" id="ours-grid" aria-live="polite"></div>
+      <p class="empty" id="ours-empty" hidden>No products yet. Add your first one.</p>
+    </section>
+
+    <!-- EXTERNAL data -->
+    <section class="block external" aria-labelledby="ext-title">
+      <div class="block-head">
+        <div>
+          <span class="source-tag remote" id="ext-tag">External supplier</span>
+          <h2 id="ext-title">External supplier products <span class="count-pill" id="ext-pill">0</span></h2>
+        </div>
+        <div class="tools">
+          <span class="status-pill" id="ext-status" data-state="checking">checking…</span>
+          <button class="btn btn-secondary" id="refresh-btn" type="button">↻ Refresh</button>
+        </div>
+      </div>
+      <p class="notice" id="ext-notice" hidden role="status"></p>
+      <div class="grid" id="ext-grid" aria-live="polite"></div>
+      <p class="empty" id="ext-empty" hidden>No external products to show.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <details class="inspector">
+      <summary>Last REST request</summary>
+      <p><code id="last-request">No request yet</code></p>
+    </details>
+    <p class="muted small">Own data in PostgreSQL · partner data over REST only · <a href="docs/">OpenAPI</a> · <a href="/api/info">/api/info</a></p>
+  </footer>
+
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <form id="form" method="dialog" novalidate>
+      <h2 id="dlg-title">New product</h2>
+      <label for="f-name">Name</label>
+      <input id="f-name" maxlength="100" required autocomplete="off">
+      <label for="f-desc">Description <span class="muted">(optional)</span></label>
+      <textarea id="f-desc" rows="3" maxlength="500"></textarea>
+      <div class="row3">
+        <div><label for="f-price">Price</label><input id="f-price" type="number" min="0" step="0.01" required></div>
+        <div><label for="f-currency">Currency</label><input id="f-currency" maxlength="3" value="EUR" required></div>
+        <div><label for="f-stock">Stock</label><input id="f-stock" type="number" min="0" step="1" value="0" required></div>
+      </div>
+      <label for="f-cat">Category</label>
+      <input id="f-cat" maxlength="50" value="General" required autocomplete="off">
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" id="cancel-btn">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="save-btn">Save product</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

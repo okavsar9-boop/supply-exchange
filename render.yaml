@@ -1,0 +1,28 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repository.
+# Secrets (marked sync: false) are asked for once in the Render dashboard and are never stored in Git.
+services:
+  - type: web
+    name: supply-exchange
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: OWNER_NAME
+        value: Ominakavsar Abduganieva
+      - key: OWNER_STUDENT_ID
+        value: "74026"
+      - key: PARTNER_NAME
+        value: Harun Burkut
+      - key: PARTNER_STUDENT_ID
+        value: "64613"
+      - key: PARTNER_API_URL      # the partner's public base URL, e.g. https://their-app.onrender.com
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_KEY         # publishable (anon) key
+        sync: false

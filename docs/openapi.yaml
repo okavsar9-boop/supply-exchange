@@ -1,0 +1,116 @@
+openapi: 3.0.3
+info:
+  title: Supply Exchange API
+  version: 1.0.0
+  description: |
+    Product catalogue of Supply Exchange (student 74026). This is the contract the partner
+    application (student 64613) consumes, and the same contract the partner exposes to us.
+    Only `GET /api/products` is required of the partner; the other operations are our own CRUD.
+servers:
+  - url: /
+paths:
+  /api/products:
+    get:
+      summary: List products
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Text search in name and description }
+        - { name: category, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Array of products (newest first)
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Product' } } } }
+    post:
+      summary: Create a product
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ProductInput' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/Product' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+  /api/products/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    get:
+      summary: Get one product
+      responses:
+        '200': { description: The product, content: { application/json: { schema: { $ref: '#/components/schemas/Product' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+    put:
+      summary: Replace a product
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ProductInput' } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Product' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Delete a product
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/Error' }
+  /api/external/products:
+    get:
+      summary: The partner's products, fetched by OUR backend from the partner's REST API
+      description: >
+        Status is `online`, `stale` (partner down, last good copy returned) or `offline`
+        (partner down, nothing cached). Always answers 200 so the UI can keep working.
+      responses:
+        '200':
+          description: Partner products with connection status
+          content: { application/json: { schema: { $ref: '#/components/schemas/ExternalResult' } } }
+  /api/health:
+    get:
+      summary: Health check (used by the host and the keep-alive job)
+      responses:
+        '200': { description: ok }
+        '503': { description: database unreachable }
+  /api/info:
+    get:
+      summary: Application and student information
+      responses:
+        '200': { description: Info }
+components:
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  schemas:
+    ProductInput:
+      type: object
+      required: [name, price]
+      properties:
+        name: { type: string, maxLength: 100, example: Orbit Mechanical Keyboard }
+        description: { type: string, maxLength: 500 }
+        price: { type: number, minimum: 0, example: 129.0 }
+        currency: { type: string, pattern: '^[A-Z]{3}$', default: EUR }
+        stock: { type: integer, minimum: 0, default: 0 }
+        category: { type: string, maxLength: 50, default: General }
+    Product:
+      allOf:
+        - $ref: '#/components/schemas/ProductInput'
+        - type: object
+          properties:
+            id: { type: integer, example: 4 }
+            updatedAt: { type: string, format: date-time }
+            supplier: { type: string, example: Ominakavsar Abduganieva }
+    ExternalResult:
+      type: object
+      properties:
+        status: { type: string, enum: [online, stale, offline] }
+        configured: { type: boolean }
+        partner: { type: object, properties: { name: { type: string }, studentId: { type: string }, baseUrl: { type: string } } }
+        products: { type: array, items: { $ref: '#/components/schemas/Product' } }
+        error: { type: string, nullable: true }
+        latencyMs: { type: integer }
+        fetchedAt: { type: string, format: date-time, nullable: true }
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            status: { type: integer }
+            code: { type: string, example: VALIDATION_FAILED }
+            message: { type: string }
+            details: { type: object, additionalProperties: { type: string } }

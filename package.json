@@ -1,0 +1,16 @@
+{
+  "name": "supply-exchange",
+  "version": "1.0.0",
+  "description": "Supply Exchange - a marketplace that shows its own products next to a partner's products, connected only through REST APIs.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/",
+    "mock-partner": "node tools/mock-partner.js"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": { "express": "^4.21.2" },
+  "license": "MIT"
+}

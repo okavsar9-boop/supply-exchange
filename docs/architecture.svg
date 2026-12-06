@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" font-family="Inter, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0720"/><stop offset="1" stop-color="#150c3a"/></linearGradient>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#29e6ff"/></marker>
+    <marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff4fd8"/></marker>
+  </defs>
+  <rect width="1100" height="520" rx="18" fill="url(#bg)"/>
+  <text x="550" y="38" text-anchor="middle" fill="#ece8ff" font-size="20" font-weight="700">Supply Exchange - two applications, two databases, REST only</text>
+
+  <!-- Application A -->
+  <rect x="40" y="70" width="410" height="390" rx="16" fill="#120b32" stroke="#9b6bff" stroke-width="2"/>
+  <text x="245" y="100" text-anchor="middle" fill="#9b6bff" font-size="15" font-weight="700">APPLICATION A - Ominakavsar (74026)</text>
+  <rect x="70" y="120" width="350" height="64" rx="10" fill="#1c1250" stroke="#3a2c8a"/>
+  <text x="245" y="146" text-anchor="middle" fill="#ece8ff" font-size="14" font-weight="600">Browser UI</text>
+  <text x="245" y="166" text-anchor="middle" fill="#9a93c4" font-size="12">Our products + external supplier products</text>
+  <rect x="70" y="222" width="350" height="86" rx="10" fill="#1c1250" stroke="#29e6ff"/>
+  <text x="245" y="248" text-anchor="middle" fill="#ece8ff" font-size="14" font-weight="600">Node.js / Express backend</text>
+  <text x="245" y="268" text-anchor="middle" fill="#9a93c4" font-size="12">/api/products (CRUD, public contract)</text>
+  <text x="245" y="286" text-anchor="middle" fill="#9a93c4" font-size="12">/api/external/products (calls partner, 4 s timeout, cache)</text>
+  <ellipse cx="245" cy="398" rx="90" ry="22" fill="#0f2a2e" stroke="#3dffb0"/>
+  <rect x="155" y="398" width="180" height="34" fill="#0f2a2e" stroke="none"/>
+  <path d="M155 398v34a90 22 0 0 0 180 0v-34" fill="#0f2a2e" stroke="#3dffb0"/>
+  <ellipse cx="245" cy="398" rx="90" ry="22" fill="#143a3f" stroke="#3dffb0"/>
+  <text x="245" y="424" text-anchor="middle" fill="#3dffb0" font-size="13" font-weight="600">PostgreSQL (Supabase) - A</text>
+  <path d="M245 184V222" stroke="#29e6ff" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="258" y="208" fill="#9a93c4" font-size="11">same origin</text>
+  <path d="M245 308V374" stroke="#3dffb0" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="258" y="346" fill="#9a93c4" font-size="11">SQL over HTTPS</text>
+
+  <!-- Application B -->
+  <rect x="650" y="70" width="410" height="390" rx="16" fill="#120b32" stroke="#ff4fd8" stroke-width="2"/>
+  <text x="855" y="100" text-anchor="middle" fill="#ff4fd8" font-size="15" font-weight="700">APPLICATION B - Harun Burkut (64613)</text>
+  <rect x="680" y="120" width="350" height="64" rx="10" fill="#1c1250" stroke="#5b2a7a"/>
+  <text x="855" y="146" text-anchor="middle" fill="#ece8ff" font-size="14" font-weight="600">Browser UI</text>
+  <text x="855" y="166" text-anchor="middle" fill="#9a93c4" font-size="12">His products + our products</text>
+  <rect x="680" y="222" width="350" height="86" rx="10" fill="#1c1250" stroke="#ff4fd8"/>
+  <text x="855" y="248" text-anchor="middle" fill="#ece8ff" font-size="14" font-weight="600">Partner backend</text>
+  <text x="855" y="268" text-anchor="middle" fill="#9a93c4" font-size="12">GET /api/products (agreed contract)</text>
+  <text x="855" y="286" text-anchor="middle" fill="#9a93c4" font-size="12">calls our /api/products</text>
+  <path d="M765 398v34a90 22 0 0 0 180 0v-34" fill="#2a1030" stroke="#ff9ae9"/>
+  <ellipse cx="855" cy="398" rx="90" ry="22" fill="#3a1646" stroke="#ff9ae9"/>
+  <text x="855" y="424" text-anchor="middle" fill="#ff9ae9" font-size="13" font-weight="600">Database - B (his own)</text>
+  <path d="M855 184V222" stroke="#ff4fd8" stroke-width="2" marker-end="url(#ar2)"/>
+  <path d="M855 308V374" stroke="#ff9ae9" stroke-width="2" marker-end="url(#ar2)"/>
+
+  <!-- REST links -->
+  <path d="M420 250H650" stroke="#29e6ff" stroke-width="3" marker-end="url(#ar)"/>
+  <text x="535" y="236" text-anchor="middle" fill="#29e6ff" font-size="12" font-weight="600">A → B: GET /api/products</text>
+  <path d="M650 282H420" stroke="#ff4fd8" stroke-width="3" marker-end="url(#ar2)" transform="translate(0 0)"/>
+  <text x="535" y="304" text-anchor="middle" fill="#ff4fd8" font-size="12" font-weight="600">B → A: GET /api/products</text>
+  <text x="535" y="340" text-anchor="middle" fill="#9a93c4" font-size="11">JSON over HTTPS</text>
+  <text x="535" y="356" text-anchor="middle" fill="#9a93c4" font-size="11">no shared database</text>
+  <text x="550" y="492" text-anchor="middle" fill="#ffc857" font-size="12">If the partner is down: local CRUD keeps working, partner data shows the last good copy marked "stale".</text>
+</svg>
