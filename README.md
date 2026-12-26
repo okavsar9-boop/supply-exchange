@@ -130,17 +130,17 @@ Both applications deployed and exchanging real data.
 
 **Our application:** our customers and the partner's customers, clearly separated.
 
-![Our application with both data sources](doc/01-local-and-external-data.jpg)
+![Our application with both data sources](doc/Screenshot%202026-12-26%20at%2015.32.14.png)
 
 **Partner's application:** showing our customers, fetched from our REST API.
 
-![Partner application showing our customers](doc/06-partner-app.jpg)
+![Partner application showing our customers](doc/Screenshot%202026-12-26%20at%2015.33.03.png)
 
 | What | Image |
 |---|---|
-| Partner data fetched by our backend | [doc/02-external-customers-endpoint.jpg](doc/02-external-customers-endpoint.jpg) |
-| `GET /api/customers` JSON | [doc/04-api-customers-json.jpg](doc/04-api-customers-json.jpg) |
-| Swagger / OpenAPI documentation | [doc/05-swagger-docs.jpg](doc/05-swagger-docs.jpg) |
+| Partner data fetched by our backend | [View screenshot](doc/Screenshot%202026-12-26%20at%2015.32.28.png) |
+| `GET /api/customers` JSON | [View screenshot](doc/Screenshot%202026-12-26%20at%2015.32.39.png) |
+| Swagger / OpenAPI documentation | [View screenshot](doc/Screenshot%202026-12-26%20at%2015.32.49.png) |
 | **Partner down:** last copy marked *stale* (captured locally with `npm run mock-partner`) | [doc/03-partner-down-stale.jpg](doc/03-partner-down-stale.jpg) |
 
 ## Project structure
