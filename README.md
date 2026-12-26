@@ -126,16 +126,22 @@ Without `SUPABASE_URL` and `SUPABASE_KEY` the app uses an in-memory store with s
 
 ## Screenshots
 
-Our customers and the partner's customers side by side (the partner in these captures is the contract-compliant stand-in from `npm run mock-partner`; replace with captures of the real deployments):
+Both applications deployed and exchanging real data.
 
-![Both data sources](doc/01-local-and-external-data.jpg)
+**Our application:** our customers and the partner's customers, clearly separated.
+
+![Our application with both data sources](doc/01-local-and-external-data.jpg)
+
+**Partner's application:** showing our customers, fetched from our REST API.
+
+![Partner application showing our customers](doc/06-partner-app.jpg)
 
 | What | Image |
 |---|---|
-| Partner endpoint fetched by our backend | [doc/02-external-customers-endpoint.jpg](doc/02-external-customers-endpoint.jpg) |
-| **Partner down:** last copy marked *stale*, local data still works | [doc/03-partner-down-stale.jpg](doc/03-partner-down-stale.jpg) |
+| Partner data fetched by our backend | [doc/02-external-customers-endpoint.jpg](doc/02-external-customers-endpoint.jpg) |
 | `GET /api/customers` JSON | [doc/04-api-customers-json.jpg](doc/04-api-customers-json.jpg) |
 | Swagger / OpenAPI documentation | [doc/05-swagger-docs.jpg](doc/05-swagger-docs.jpg) |
+| **Partner down:** last copy marked *stale* (captured locally with `npm run mock-partner`) | [doc/03-partner-down-stale.jpg](doc/03-partner-down-stale.jpg) |
 
 ## Project structure
 
