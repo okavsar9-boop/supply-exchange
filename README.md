@@ -7,10 +7,8 @@ Two independent applications that show **their own customer records** next to **
 | **Student ID** | **74026** (Ominakavsar Abduganieva) |
 | **Partner's student ID** | **64613** (Harun Burkut) |
 | **My deployed application** | https://supply-exchange.onrender.com |
-| **Partner's deployed application** | _https://TODO-partner-app_ |
+| **Partner's deployed application** | https://customer-exchange-64613.onrender.com |
 | **Partner's GitHub repository** | https://github.com/vistula-team-project-64613/cross-app-rest-integration |
-
-> Fill in the three links above when both applications are deployed (see [Deployment](#deployment)).
 
 ## What it does
 
